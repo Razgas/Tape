@@ -42,7 +42,7 @@ Tape has no server and sends nothing anywhere. The only download is Apple's own 
 | `Recording.swift` | Writes them to disk in step, filling gaps when a device changes |
 | `Finishing.swift` | Mixes both voices into one file, and makes the transcript |
 | `Recorder.swift` | Start, stop, saving and recovery |
-| `Panel.swift`, `Star.swift` | The menu bar panel and the floating star |
+| `Panel.swift`, `Popup.swift`, `Star.swift` | The menu bar panel, how it opens and closes, and the floating star |
 | `SelfTest.swift` | Tests with made-up sound and pictures; nothing is captured |
 
 ## License

@@ -181,6 +181,12 @@ enum SelfTest {
         check(Transcript.merge(others: they, you: [Line(at: 3, end: 6, who: "You", text: "I have a question about the staff")]).count == 2, "what you really said stays")
         let p = Transcript.page(title: "T", length: 3700, lines: they, marks: [6], note: nil)
         check(p.contains("★ 0:06** Others: The budget") && p.contains("1:01:40"), "marked moments quote what was just said")
+        print("Panel")
+        await MainActor.run {
+            _ = NSApplication.shared
+            let p = Popup(); p.watch(); check(p.isWatching, "it can watch for clicks elsewhere without a permission")
+            p.popoverDidClose(Notification(name: NSPopover.didCloseNotification)); check(!p.isWatching, "and stops when the panel is closed")
+        }
         print("Star")
         await MainActor.run {
             let v = StarView(frame: NSRect(x: 0, y: 0, width: 52, height: 52)); var n = 0; v.clicked = { n += 1 }

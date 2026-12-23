@@ -6,7 +6,7 @@ import ServiceManagement
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
     let recorder = Recorder()
     private var item: NSStatusItem!
-    private let popover = NSPopover(), star = Star()
+    private let popup = Popup(), star = Star()
     static weak var shared: AppDelegate?
 
     func applicationDidFinishLaunching(_ n: Notification) {
@@ -18,7 +18,7 @@ import ServiceManagement
         star.hide = { [weak self] in self?.recorder.starOnScreen = false }
         redraw(); hotKeys()
     }
-    func applicationShouldHandleReopen(_ s: NSApplication, hasVisibleWindows: Bool) -> Bool { if !popover.isShown { clicked() }; return false }
+    func applicationShouldHandleReopen(_ s: NSApplication, hasVisibleWindows: Bool) -> Bool { if !popup.isShown { clicked() }; return false }
     func applicationShouldTerminate(_ s: NSApplication) -> NSApplication.TerminateReply {
         recorder.quitting = true; recorder.stopHelper()
         guard recorder.phase == .recording else { return .terminateNow }
@@ -37,19 +37,11 @@ import ServiceManagement
         b?.toolTip = on ? "Tape is recording" : "Tape"
     }
     @objc private func clicked() {
-        if popover.isShown { popover.performClose(nil); return }
-        recorder.reload(); open()
-    }
-    private func open() {
-        let host = NSHostingController(rootView: PanelView(r: recorder, login: SMAppService.mainApp.status == .enabled, setLogin: { on in
+        recorder.reload()
+        popup.toggle(under: item.button, PanelView(r: recorder, login: SMAppService.mainApp.status == .enabled, setLogin: { on in
             do { if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() } } catch { self.recorder.warning = error.localizedDescription }
-            self.popover.performClose(nil)
+            self.popup.close()
         }, quit: { NSApp.terminate(nil) }))
-        host.sizingOptions = .preferredContentSize
-        popover.contentViewController = host; popover.behavior = .transient
-        NSApp.activate(ignoringOtherApps: true)
-        if let b = item.button { popover.show(relativeTo: b.bounds, of: b, preferredEdge: .minY) }
-        host.view.window?.makeKey()
     }
     private func hotKeys() {
         var kind = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
